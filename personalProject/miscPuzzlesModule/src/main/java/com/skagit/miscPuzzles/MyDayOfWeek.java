@@ -41,21 +41,39 @@ public class MyDayOfWeek {
 	};
 
 	final LocalDate _localDate;
-	final int _anchorInt;
-	final int _dd;
-	final int _keyDayOfMonth;
+	final DayOfWeek _anchor;
+	final int _ddEffect;
 	final int _q, _r0, _r1;
 	final DayOfWeek _answer;
 
 	private MyDayOfWeek(final LocalDate localDate) {
 		_localDate = localDate;
 		final int yyyy = _localDate.getYear();
-		final int oneToTwelve = _localDate.getMonth().getValue();
-		_dd = _localDate.getDayOfMonth();
 
-		_anchorInt = _Anchors[(yyyy / 100) % 4].get(ChronoField.DAY_OF_WEEK);
+		_anchor = _Anchors[(yyyy / 100) % 4];
+		final int anchorInt = _anchor.get(ChronoField.DAY_OF_WEEK);
 
 		/** Get keyDayOfMonth and the shift due to leap years: */
+		_ddEffect = getDdEffect();
+
+		/** Component from year within century: */
+		final int yy = yyyy % 100;
+		_q = yy / 12;
+		_r0 = yy % 12;
+		_r1 = _r0 / 4;
+
+		/** Grand sum, and convert to oneToSeven. */
+		final int grandSum0 = (anchorInt + _ddEffect + _q + _r0 + _r1) % 7;
+		final int oneToSeven = grandSum0 + (grandSum0 <= 0 ? 7 : 0);
+		_answer = DayOfWeek.of(oneToSeven);
+	}
+
+	private int getDdEffect() {
+		final int yyyy = _localDate.getYear();
+		final int oneToTwelve = _localDate.getMonth().getValue();
+		final int dd = _localDate.getDayOfMonth();
+		final int keyDayOfMonth = _KeyDaysOfMonth[oneToTwelve];
+
 		final boolean isLeapYear;
 		if (yyyy % 4 != 0) {
 			isLeapYear = false;
@@ -64,46 +82,21 @@ public class MyDayOfWeek {
 		} else {
 			isLeapYear = true;
 		}
-		final boolean needAdjustment = isLeapYear && oneToTwelve <= 2;
-		_keyDayOfMonth = _KeyDaysOfMonth[oneToTwelve] + (needAdjustment ? 1 : 0);
-
-		/** Component from year within century: */
-		final int yy = yyyy % 100;
-		_q = yy / 12;
-		_r0 = yy % 12;
-		_r1 = _r0 / 4;
-
-		/** Grand sum: */
-		final int grandSum0 = _anchorInt + _dd - _keyDayOfMonth + _q + _r0 + _r1;
-		final int grandSum1 = (grandSum0 - 1) % 7 + 1;
-		final int oneToSeven = grandSum1 <= 0 ? (grandSum1 + 7) : grandSum1;
-		_answer = DayOfWeek.of(oneToSeven);
+		final int shift = (isLeapYear && oneToTwelve <= 2) ? 1 : 0;
+		return (dd - keyDayOfMonth - shift) % 7;
 	}
 
 	private String getString() {
-		final int yyyy = _localDate.getYear();
-		final int oneToTwelve = _localDate.getMonth().getValue();
 		final int dd = _localDate.getDayOfMonth();
-		final String anchor = DayOfWeek.of(_anchorInt).getDisplayName(TextStyle.SHORT, Locale.US);
+		final String anchor = _anchor.getDisplayName(TextStyle.SHORT, Locale.US);
 
-		return String.format("%s. Anchr[%s] dd/key[%2d/%2d:%d] q/r0,r1[%2d/%2d/%d:%d]:: %s!", //
+		return String.format("%s. Anchr[%s] dd/Effect[%2d:%2d] q/r0,r1[%2d/%2d/%d:%d]:: %s!", //
 				_Formatter.format(_localDate), //
 				anchor, //
-				_dd, _keyDayOfMonth, getDdEffect(yyyy, oneToTwelve, dd), //
+				dd, _ddEffect, //
 				_q, _r0, _r1, (_q + _r0 + _r1) % 7, //
 				_answer.getDisplayName(TextStyle.SHORT, Locale.US) //
 		);
-	}
-
-	private static int getDdEffect(final int yyyy, final int oneToTwelve, final int dd) {
-		final int keyDayOfMonth = _KeyDaysOfMonth[oneToTwelve];
-		int shift = 0;
-		if (yyyy % 4 == 0 && oneToTwelve <= 2) {
-			if ((yyyy % 100 != 0) || (yyyy % 400 == 0)) {
-				shift = 1;
-			}
-		}
-		return (7 + (dd - keyDayOfMonth - shift) % 7) % 7;
 	}
 
 	@Override
@@ -124,7 +117,16 @@ public class MyDayOfWeek {
 		}
 	}
 
-	public static void main0(final String[] args) {
+	public static void main1(final String[] args) {
+		final LocalDate startDate = LocalDate.of(1900, 1, 1);
+		final LocalDate endDate = LocalDate.now();
+		final long nDays = ChronoUnit.DAYS.between(startDate, endDate);
+		for (long k = 0; k <= nDays; k++) {
+			processLocalDate(startDate.plusDays(k));
+		}
+	}
+
+	public static void main(final String[] args) {
 		final String[] dateStrings = { //
 				"1900-01-01", //
 				"1900-01-02", //
@@ -153,12 +155,4 @@ public class MyDayOfWeek {
 		}
 	}
 
-	public static void main(final String[] args) {
-		final LocalDate startDate = LocalDate.of(1900, 1, 1);
-		final LocalDate endDate = LocalDate.now();
-		final long nDays = ChronoUnit.DAYS.between(startDate, endDate);
-		for (long k = 0; k <= nDays; k++) {
-			processLocalDate(startDate.plusDays(k));
-		}
-	}
 }
