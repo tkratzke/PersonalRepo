@@ -265,7 +265,7 @@ public class PentominoesSolver {
 			} else if (argLc.startsWith(nRowsLc)) {
 				try {
 					nRows = Integer.parseInt(arg.substring(nRowsLc.length()));
-				} catch (final NumberFormatException var31) {
+				} catch (final NumberFormatException e) {
 				}
 			} else if (argLc.startsWith(doRectangleWithHoleLc)) {
 				doRectangleWithHole = !doRectangleWithHole;
@@ -278,7 +278,7 @@ public class PentominoesSolver {
 			} else if (argLc.startsWith(dateStringLc)) {
 				try {
 					localDate = LocalDate.parse(arg.substring(dateStringLc.length()), DateTimeFormatter.ISO_LOCAL_DATE);
-				} catch (final DateTimeParseException dateTimeParseException) {
+				} catch (final DateTimeParseException e) {
 				}
 			} else if (argLc.startsWith(seedLc)) {
 				try {
@@ -326,7 +326,7 @@ public class PentominoesSolver {
 				try {
 					ps = new PrintStream(
 							new File(String.format("%s Seed[%d].txt", dateString, pentominoPuzzleSolver._seed)));
-				} catch (final FileNotFoundException var29) {
+				} catch (final FileNotFoundException e) {
 				}
 			}
 			if (ps != null) {
