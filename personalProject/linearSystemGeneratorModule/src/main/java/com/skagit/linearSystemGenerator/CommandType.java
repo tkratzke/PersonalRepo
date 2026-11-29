@@ -3,11 +3,11 @@ package com.skagit.linearSystemGenerator;
 import java.util.EnumSet;
 
 public enum CommandType {
-	ADD(Operator.ADD, "B = B + 2A", "B += 2A"), //
-	SUBTRACT(Operator.SUBTRACT, "B = B - 2A", "B -= 2A"), //
+	ADD(Operator.ADD, "Replace B by B + 2A", "B += 2A"), //
+	SUBTRACT(Operator.SUBTRACT, "Replace B by B - 2A", "B -= 2A"), //
 	ZERO(Operator.ZERO, "Use A to Zero out x in B", "A x :: B"), //
-	MULTIPLY(Operator.MULTIPLY, "A = 2A", "A *= 2"), //
-	DIVIDE(Operator.DIVIDE, "A = A/2", "A /= 2"), //
+	MULTIPLY(Operator.MULTIPLY, "Replace A by 2A", "A *= 2"), //
+	DIVIDE(Operator.DIVIDE, "Replace A by A/2", "A /= 2"), //
 	SWITCH_EQUTNS(Operator.SWITCH, "Switch Equtns A and B", "A <-> B"), //
 	SWITCH_VBLS(Operator.SWITCH, "Switch vbls x and vbl y", "x <-> y"), //
 	SET(Operator.SET, "Set x to 7", "x = 7"), //
@@ -28,7 +28,7 @@ public enum CommandType {
 			ADD, //
 			SUBTRACT, //
 			MULTIPLY, //
-			// DIVIDE, //
+			DIVIDE, //
 			SET, //
 			UNSET, //
 			TELL, //

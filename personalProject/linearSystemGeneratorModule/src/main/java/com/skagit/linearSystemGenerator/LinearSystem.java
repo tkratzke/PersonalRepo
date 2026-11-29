@@ -180,8 +180,10 @@ public class LinearSystem {
 		final StringBuilder miscSb = new StringBuilder();
 		if (mRealEqutns > 0 && nRealVbls > 0) {
 			final PaqLu paqLu = new PaqLu(LinearSystemStatics.toDouble(realCoefs));
-			miscSb.append(String.format("%s; Det[%f], Rank[%d] Difficulty%s", _lsStatus._s, paqLu.getDeterminant(),
-					paqLu.getRank(), _difficulty.getString()));
+			final MyFraction detFrctn = new MyFraction(paqLu.getDeterminant(),
+					LinearSystemStatics._ThresholdForFraction);
+			miscSb.append(String.format("%s; Det[%s], Rank[%d] Difficulty%s", _lsStatus._s,
+					detFrctn.getString(/* printFloat= */false), paqLu.getRank(), _difficulty.getString()));
 		} else {
 			miscSb.append(String.format("%s; Difficulty%s", _lsStatus._s, _difficulty.getString()));
 		}
