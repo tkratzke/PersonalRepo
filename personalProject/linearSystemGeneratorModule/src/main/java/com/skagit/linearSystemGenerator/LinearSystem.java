@@ -3,7 +3,6 @@ package com.skagit.linearSystemGenerator;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.HashMap;
-import java.util.Random;
 
 import com.skagit.advMath.mitLinearAlgebra.PaqLu;
 import com.skagit.utils.MyFraction;
@@ -21,9 +20,6 @@ public class LinearSystem {
 	LsStatus _lsStatus;
 	boolean _haveSeenInfeasible;
 	boolean _haveSeenDoTell;
-	boolean _askingForHelp;
-	boolean _askingToQuit;
-	boolean _askingToGiveUp;
 
 	public LinearSystem(final double[][] coefsDbl, final double[] rhsDbl, final Difficulty difficulty) {
 		final MyFraction[][] coefs = LinearSystemStatics.toFractions(coefsDbl);
@@ -52,9 +48,6 @@ public class LinearSystem {
 		_lsStatus = linearSystem._lsStatus;
 		_haveSeenInfeasible = linearSystem._haveSeenInfeasible;
 		_haveSeenDoTell = linearSystem._haveSeenDoTell;
-		_askingForHelp = linearSystem._askingForHelp;
-		_askingToQuit = linearSystem._askingToQuit;
-		_askingToGiveUp = linearSystem._askingToGiveUp;
 	}
 
 	public LinearSystem(final String[] equtnNames, final MyFraction[][] coefs, final MyFraction[] rhs,
@@ -89,9 +82,6 @@ public class LinearSystem {
 		_lsStatus = LsStatus.FEASIBLE;
 		_haveSeenInfeasible = false;
 		_haveSeenDoTell = false;
-		_askingForHelp = true;
-		_askingToQuit = false;
-		_askingToGiveUp = false;
 	}
 
 	PaqLu getPaqLu() {
@@ -643,18 +633,6 @@ public class LinearSystem {
 		doSetOrUnset(command._vbl0Idx, command._frctn);
 	}
 
-	void doGiveUp(final Command command) {
-		_askingToGiveUp = true;
-	}
-
-	void doHelp(final Command command) {
-		turnOnAskingForHelp();
-	}
-
-	void doQuit(final Command command) {
-		_askingToQuit = true;
-	}
-
 	private void doSetOrUnset(final int j, final MyFraction frctn) {
 		final int m = _coefs.length;
 		final MyFraction delta = new MyFraction(0L, 1L);
@@ -675,22 +653,6 @@ public class LinearSystem {
 		}
 	}
 
-	void turnOnAskingForHelp() {
-		_askingForHelp = true;
-	}
-
-	void turnOffAskingForHelp() {
-		_askingForHelp = false;
-	}
-
-	String selectRemark(final Random r) {
-		final boolean positive = !_askingToGiveUp && !_haveSeenDoTell && !_haveSeenInfeasible;
-		if (positive) {
-			return LinearSystemStatics._RemarksForSolved[r.nextInt(LinearSystemStatics._RemarksForSolved.length)];
-		}
-		return LinearSystemStatics._RemarksForInfeasible[r.nextInt(LinearSystemStatics._RemarksForInfeasible.length)];
-	}
-
 	boolean isSolved() {
 		return _lsStatus == LsStatus.SOLVED;
 	}
@@ -702,9 +664,6 @@ public class LinearSystem {
 	final private static String _StringBetweenClmns = "   ";
 
 	String getHelpString() {
-		if (!_askingForHelp) {
-			return "";
-		}
 		int clmn0Len = _Clmn0Hdr.length();
 		int clmn1Len = _Clmn1Hdr.length();
 		for (final CommandType commandType : CommandType._StandardCommandTypes) {
@@ -728,8 +687,8 @@ public class LinearSystem {
 		return s.toString();
 	}
 
-	public boolean getEasier() {
-		return _haveSeenDoTell || _haveSeenInfeasible || _askingToGiveUp;
+	public boolean getEasier(final boolean giveUp) {
+		return _haveSeenDoTell || _haveSeenInfeasible || giveUp;
 	}
 
 }

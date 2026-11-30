@@ -28,14 +28,17 @@ public class LinearSystemGenerator {
 	}
 
 	public void mainLoop() {
-		_linearSystem = getNextLinearSystem();
+		_linearSystem = getNextLinearSystem(/* giveUp= */false);
+		boolean askForHelp = true;
+		boolean giveUp = false;
+		boolean quit = false;
 		for (;;) {
-			if (_linearSystem._askingToQuit) {
+			if (quit) {
 				System.out.printf("\nExiting Program.\n");
 				return;
 			}
 			final Random r = _rmb.getRng();
-			if (_linearSystem._askingToGiveUp || _linearSystem.isSolved()) {
+			if (giveUp || _linearSystem.isSolved()) {
 				System.out.printf("\nAnswers:");
 				final MyFraction[] answer = _linearSystem.completeASolution();
 				final int n = answer.length;
@@ -43,20 +46,24 @@ public class LinearSystemGenerator {
 					System.out.printf("\n%s = %s", _linearSystem.getVblName(j),
 							answer[j].getString(/* printFloat= */false));
 				}
-				System.out.printf("\n\n\n%s\n", _linearSystem.selectRemark(r));
-				_linearSystem = getNextLinearSystem();
+				System.out.printf("\n\n\n%s\n", selectRemark(r, giveUp));
+				_linearSystem = getNextLinearSystem(giveUp);
+				askForHelp = true;
+				giveUp = false;
 			}
-			final String helpString = _linearSystem.getHelpString();
-			if (helpString != null && helpString.length() > 0) {
-				System.out.printf("%s\n", helpString);
-				_linearSystem.turnOffAskingForHelp();
+			if (askForHelp) {
+				final String helpString = _linearSystem.getHelpString();
+				if (helpString != null && helpString.length() > 0) {
+					System.out.printf("%s\n", helpString);
+				}
+				askForHelp = false;
 			}
 			System.out.printf("\n%s\n", _linearSystem.getString());
 			final String line = _sysInScanner.nextLine();
 			final Command command = new Command(_linearSystem, line);
 			if (command._commandType == null) {
 				System.err.printf(">>>\"%s\"<<< has bad syntax.\n", line);
-				_linearSystem.turnOnAskingForHelp();
+				askForHelp = true;
 				continue;
 			}
 			if (command != null) {
@@ -101,25 +108,25 @@ public class LinearSystemGenerator {
 					_linearSystem.doTell(command);
 					break;
 				case GIVE_UP:
-					_linearSystem.doGiveUp(command);
+					giveUp = true;
 					break;
 				case HELP:
-					_linearSystem.doHelp(command);
+					askForHelp = true;
 					break;
 				case QUIT:
-					_linearSystem.doQuit(command);
+					quit = true;
 					break;
 				}
 			}
 		}
 	}
 
-	private LinearSystem getNextLinearSystem() {
+	private LinearSystem getNextLinearSystem(final boolean giveUp) {
 		final Difficulty difficulty;
 		if (_linearSystem == null) {
 			difficulty = Difficulty._GivenDifficulties[0];
 		} else {
-			difficulty = _linearSystem.getEasier() ? //
+			difficulty = _linearSystem.getEasier(giveUp) ? //
 					_linearSystem._difficulty.getEasier() : //
 					_linearSystem._difficulty.getHarder();
 		}
@@ -140,6 +147,14 @@ public class LinearSystemGenerator {
 			}
 		}
 		return new LinearSystem(coefsDbl, rhsDbl, difficulty);
+	}
+
+	private String selectRemark(final Random r, final boolean giveUp) {
+		final boolean positive = !giveUp && !_linearSystem._haveSeenDoTell && !_linearSystem._haveSeenInfeasible;
+		if (positive) {
+			return LinearSystemStatics._RemarksForSolved[r.nextInt(LinearSystemStatics._RemarksForSolved.length)];
+		}
+		return LinearSystemStatics._RemarksForInfeasible[r.nextInt(LinearSystemStatics._RemarksForInfeasible.length)];
 	}
 
 	public static void main(final String[] args) {

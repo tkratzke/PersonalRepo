@@ -19,6 +19,7 @@ import com.skagit.utils.StaticUtilities;
 
 class Difficulty implements Comparable<Difficulty> {
 
+	final static boolean _UseInitialDifficultyOnly = System.getProperty("UseInitialDifficultyOnly") != null;
 	final static Difficulty[] _GivenDifficulties;
 	static {
 		final Class<?> clazz = StaticUtilities.getMyClass();
@@ -47,22 +48,24 @@ class Difficulty implements Comparable<Difficulty> {
 					} catch (final IOException e) {
 					}
 				}
-				final String s0 = (String) properties.get("Given_Difficulties");
-				if (s0 != null) {
-					final String s = s0.trim();
-					final String[] bigFields = s.split("\\n+");
-					if (bigFields != null) {
-						final int nFields = bigFields.length;
-						for (int k = 0; k < nFields; ++k) {
-							final String bigField = bigFields[k];
-							final String[] littleFields = bigField.split("\\s+");
-							if (littleFields.length == 3) {
-								try {
-									final int m = Integer.parseInt(littleFields[0]);
-									final int ezM = Integer.parseInt(littleFields[1]);
-									final boolean singular = Boolean.parseBoolean(littleFields[2]);
-									difficultyList.add(new Difficulty(m, ezM, singular, difficultyList.size()));
-								} catch (final NumberFormatException e) {
+				if (!_UseInitialDifficultyOnly) {
+					final String s0 = (String) properties.get("Given_Difficulties");
+					if (s0 != null) {
+						final String s = s0.trim();
+						final String[] bigFields = s.split("\\n+");
+						if (bigFields != null) {
+							final int nFields = bigFields.length;
+							for (int k = 0; k < nFields; ++k) {
+								final String bigField = bigFields[k];
+								final String[] littleFields = bigField.split("\\s+");
+								if (littleFields.length == 3) {
+									try {
+										final int m = Integer.parseInt(littleFields[0]);
+										final int ezM = Integer.parseInt(littleFields[1]);
+										final boolean singular = Boolean.parseBoolean(littleFields[2]);
+										difficultyList.add(new Difficulty(m, ezM, singular, difficultyList.size()));
+									} catch (final NumberFormatException e) {
+									}
 								}
 							}
 						}
