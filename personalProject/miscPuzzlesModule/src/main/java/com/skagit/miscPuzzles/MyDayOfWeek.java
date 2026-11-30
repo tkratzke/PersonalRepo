@@ -2,11 +2,13 @@ package com.skagit.miscPuzzles;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
+import java.util.TreeMap;
 
 /**
  * <pre>
@@ -18,7 +20,8 @@ import java.util.Locale;
 public class MyDayOfWeek {
 	private static final DateTimeFormatter _Formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-	final private static int[] _KeyDaysOfMonth = { -1, // Dummy so we can use 1-12 to index this array.
+	@SuppressWarnings("unused")
+	final private static int[] _OrigMonthToOffset = { -1, // Dummy so we can use 1-12 to index this array.
 			31, // (or 32; Last day of January, assuming 32 days in a leap year).
 			28, // (or 29; Last day of February).
 			0, // (Just remember this one).
@@ -32,6 +35,32 @@ public class MyDayOfWeek {
 			7, // (9-5 at the 7-11).
 			12, // (4/4, 6/6, 8/8, 10/10, and 12/12).
 	};
+
+	final private static int[] _MonthToOffset = { -1, // Dummy so we can use 1-12 to index this array.
+			4, // (or 3)
+			0, // (or -1)
+			0, //
+			3, //
+			5, //
+			1, //
+			3, //
+			6, //
+			2, //
+			4, //
+			0, //
+			2, //
+	};
+
+	static private TreeMap<Integer, Month[]> _OffsetToMonths = new TreeMap<>();
+	static {
+		_OffsetToMonths.put(0, new Month[] { Month.FEBRUARY, Month.MARCH, Month.NOVEMBER });
+		_OffsetToMonths.put(1, new Month[] { Month.JUNE });
+		_OffsetToMonths.put(2, new Month[] { Month.SEPTEMBER, Month.DECEMBER });
+		_OffsetToMonths.put(3, new Month[] { Month.APRIL, Month.JULY });
+		_OffsetToMonths.put(4, new Month[] { Month.JANUARY, Month.OCTOBER });
+		_OffsetToMonths.put(5, new Month[] { Month.MAY });
+		_OffsetToMonths.put(6, new Month[] { Month.AUGUST });
+	}
 
 	final private static DayOfWeek[] _Anchors = { //
 			DayOfWeek.TUESDAY, // 2000
@@ -53,7 +82,7 @@ public class MyDayOfWeek {
 		_anchor = _Anchors[(yyyy / 100) % 4];
 		final int anchorInt = _anchor.get(ChronoField.DAY_OF_WEEK);
 
-		/** Get keyDayOfMonth and the shift due to leap years: */
+		/** Get monthToOffset and add it to dd. */
 		_ddEffect = getDdEffect();
 
 		/** Component from year within century: */
@@ -72,7 +101,7 @@ public class MyDayOfWeek {
 		final int yyyy = _localDate.getYear();
 		final int oneToTwelve = _localDate.getMonth().getValue();
 		final int dd = _localDate.getDayOfMonth();
-		final int keyDayOfMonth = _KeyDaysOfMonth[oneToTwelve];
+		final int offset = _MonthToOffset[oneToTwelve];
 
 		final boolean isLeapYear;
 		if (yyyy % 4 != 0) {
@@ -82,8 +111,8 @@ public class MyDayOfWeek {
 		} else {
 			isLeapYear = true;
 		}
-		final int shift = (isLeapYear && oneToTwelve <= 2) ? 1 : 0;
-		return (dd - keyDayOfMonth - shift) % 7;
+		final int ddd = dd + offset;
+		return ddd + ((isLeapYear && oneToTwelve <= 2) ? -1 : 0);
 	}
 
 	private String getString() {
@@ -114,7 +143,24 @@ public class MyDayOfWeek {
 			System.err.printf("\nFail: %s yielded %s instead of %s.", dateString,
 					dayOfWeek1.getDisplayName(TextStyle.SHORT, Locale.US),
 					dayOfWeek0.getDisplayName(TextStyle.SHORT, Locale.US));
+			System.exit(33);
 		}
+	}
+
+	private static void finishUp() {
+		final String[] s = { "" };
+		_OffsetToMonths.forEach((offset, months) -> {
+			s[0] += "\n" + Integer.toString(offset) + ": ";
+			boolean first = true;
+			for (final Month m : months) {
+				if (!first) {
+					s[0] += ",";
+				}
+				s[0] += m.getDisplayName(TextStyle.SHORT, Locale.US);
+				first = false;
+			}
+		});
+		System.out.printf("\n%s", s[0]);
 	}
 
 	public static void main1(final String[] args) {
@@ -124,7 +170,10 @@ public class MyDayOfWeek {
 		for (long k = 0; k <= nDays; k++) {
 			processLocalDate(startDate.plusDays(k));
 		}
+		finishUp();
 	}
+
+	/** Anchor + dayOfMonth + monthOffset + q + r0 + r1. */
 
 	public static void main(final String[] args) {
 		final String[] dateStrings = { //
@@ -153,6 +202,7 @@ public class MyDayOfWeek {
 			final LocalDate localDate = LocalDate.parse(dateString, _Formatter);
 			processLocalDate(localDate);
 		}
+		finishUp();
 	}
 
 }

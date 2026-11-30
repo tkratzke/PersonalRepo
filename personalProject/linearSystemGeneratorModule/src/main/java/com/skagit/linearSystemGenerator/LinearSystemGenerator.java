@@ -6,6 +6,10 @@ import java.util.Scanner;
 import com.skagit.advMath.mitLinearAlgebra.RandomMatrixBuilder;
 import com.skagit.utils.MyFraction;
 
+/**
+ * To Work on: try getResourceAsStream once we know the relative path from the
+ * call to getResources().
+ */
 public class LinearSystemGenerator {
 
 	final int _loMult;
