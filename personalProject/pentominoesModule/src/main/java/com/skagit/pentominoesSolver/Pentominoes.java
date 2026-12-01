@@ -1,4 +1,4 @@
-package com.skagit.miscPuzzles.pentominoes;
+package com.skagit.pentominoesSolver;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

@@ -1,4 +1,4 @@
-package com.skagit.miscPuzzles.pentominoes;
+package com.skagit.pentominoesSolver;
 
 public class Piece implements Comparable<Piece> {
 

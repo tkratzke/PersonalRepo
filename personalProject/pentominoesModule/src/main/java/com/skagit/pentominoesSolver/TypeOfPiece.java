@@ -1,4 +1,4 @@
-package com.skagit.miscPuzzles.pentominoes;
+package com.skagit.pentominoesSolver;
 
 import java.util.BitSet;
 import java.util.TreeMap;

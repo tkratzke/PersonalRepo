@@ -5,6 +5,5 @@
     <artifactId>personalProject</artifactId>
     <version>1.0</version>
   </parent>
-  <artifactId>miscPuzzlesModule</artifactId>
-  <name>miscPuzzlesModule</name>
+  <artifactId>myDayOfWeekModule</artifactId>
 </project>

@@ -1,14 +1,11 @@
-package com.skagit.miscPuzzles;
+package com.skagit.myDayOfWeek;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
-import java.util.TreeMap;
-import java.util.stream.IntStream;
 
 /**
  * <pre>
@@ -20,23 +17,13 @@ import java.util.stream.IntStream;
 public class MyDayOfWeek {
 	private static final DateTimeFormatter _Formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-	final private static int[] _MonthToOffset = { //
-			4 /* (or 3) */, 0 /* (or -1) */, 0, 3, 5, 1, 3, 6, 2, 4, 0, 2, //
-	};
+	final private static int[] _CenturyToOffset = { 2 /* 2000 */, 0 /* 1700 */, 5/* 1800 */, 3/* 1900 */ };
 
-	final private static int[] _CenturyOffsets;
-	static {
-		final DayOfWeek[] centuryAnchors = { //
-				DayOfWeek.TUESDAY, // 2000
-				DayOfWeek.SUNDAY, // 1700
-				DayOfWeek.FRIDAY, // 1800
-				DayOfWeek.WEDNESDAY // 1900
-		};
-		_CenturyOffsets = new int[centuryAnchors.length];
-		IntStream.range(0, centuryAnchors.length).forEach(k -> {
-			_CenturyOffsets[k] = (centuryAnchors[k].ordinal() + 1) % 7;
-		});
-	}
+	final private static int[] _MonthToOffset = { //
+			4, // (or 3)
+			0, // (or -1)
+			0, 3, 5, 1, 3, 6, 2, 4, 0, 2, //
+	};
 
 	final LocalDate _localDate;
 	final int _centuryOffset;
@@ -49,7 +36,7 @@ public class MyDayOfWeek {
 		_localDate = localDate;
 		final int yyyy = _localDate.getYear();
 
-		_centuryOffset = _CenturyOffsets[(yyyy / 100) % 4];
+		_centuryOffset = _CenturyToOffset[(yyyy / 100) % 4];
 
 		final int yy = yyyy % 100;
 		final int q = yy / 12;
@@ -99,30 +86,6 @@ public class MyDayOfWeek {
 		}
 	}
 
-	private static void finishUp() {
-		final TreeMap<Integer, Month[]> monthOffsetToMonth = new TreeMap<>();
-		monthOffsetToMonth.put(0, new Month[] { Month.FEBRUARY, Month.MARCH, Month.NOVEMBER });
-		monthOffsetToMonth.put(1, new Month[] { Month.JUNE });
-		monthOffsetToMonth.put(2, new Month[] { Month.SEPTEMBER, Month.DECEMBER });
-		monthOffsetToMonth.put(3, new Month[] { Month.APRIL, Month.JULY });
-		monthOffsetToMonth.put(4, new Month[] { Month.JANUARY, Month.OCTOBER });
-		monthOffsetToMonth.put(5, new Month[] { Month.MAY });
-		monthOffsetToMonth.put(6, new Month[] { Month.AUGUST });
-		final String[] s = { "" };
-		monthOffsetToMonth.forEach((offset, months) -> {
-			s[0] += "\n" + Integer.toString(offset) + ": ";
-			boolean first = true;
-			for (final Month m : months) {
-				if (!first) {
-					s[0] += ",";
-				}
-				s[0] += m.getDisplayName(TextStyle.SHORT, Locale.US);
-				first = false;
-			}
-		});
-		System.out.printf("\n%s", s[0]);
-	}
-
 	public static void main(final String[] args) {
 		final LocalDate startDate = LocalDate.of(1900, 1, 1);
 		final LocalDate endDate = LocalDate.now();
@@ -130,7 +93,6 @@ public class MyDayOfWeek {
 		for (long k = 0; k <= nDays; k++) {
 			processLocalDate(startDate.plusDays(k));
 		}
-		finishUp();
 	}
 
 	public static void main1(final String[] args) {
@@ -160,7 +122,6 @@ public class MyDayOfWeek {
 			final LocalDate localDate = LocalDate.parse(dateString, _Formatter);
 			processLocalDate(localDate);
 		}
-		finishUp();
 	}
 
 }

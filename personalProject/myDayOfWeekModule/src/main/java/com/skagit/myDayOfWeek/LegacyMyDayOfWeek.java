@@ -1,4 +1,4 @@
-package com.skagit.miscPuzzles;
+package com.skagit.myDayOfWeek;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;

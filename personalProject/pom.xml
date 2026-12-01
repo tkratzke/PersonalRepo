@@ -122,5 +122,7 @@
 		<module>linearSystemGeneratorModule</module>
 		<module>miscPuzzlesModule</module>
 		<module>sudokuModule</module>
+		<module>myDayOfWeekModule</module>
+		<module>pentominoesModule</module>
 	</modules>
 </project>
