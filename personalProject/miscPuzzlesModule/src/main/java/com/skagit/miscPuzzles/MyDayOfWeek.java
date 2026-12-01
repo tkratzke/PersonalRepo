@@ -5,10 +5,10 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
-import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 
 /**
  * <pre>
@@ -20,112 +20,63 @@ import java.util.TreeMap;
 public class MyDayOfWeek {
 	private static final DateTimeFormatter _Formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-	@SuppressWarnings("unused")
-	final private static int[] _OrigMonthToOffset = { -1, // Dummy so we can use 1-12 to index this array.
-			31, // (or 32; Last day of January, assuming 32 days in a leap year).
-			28, // (or 29; Last day of February).
-			0, // (Just remember this one).
-			4, // (4/4, 6/6, 8/8, 10/10, and 12/12).
-			9, // (9-5 at the 7-11).
-			6, // (4/4, 6/6, 8/8, 10/10, and 12/12).
-			11, // (9-5 at the 7-11).
-			8, // (4/4, 6/6, 8/8, 10/10, and 12/12).
-			5, // (9-5 at the 7-11).
-			10, // (4/4, 6/6, 8/8, 10/10, and 12/12).
-			7, // (9-5 at the 7-11).
-			12, // (4/4, 6/6, 8/8, 10/10, and 12/12).
+	final private static int[] _MonthToOffset = { //
+			4 /* (or 3) */, 0 /* (or -1) */, 0, 3, 5, 1, 3, 6, 2, 4, 0, 2, //
 	};
 
-	final private static int[] _MonthToOffset = { -1, // Dummy so we can use 1-12 to index this array.
-			4, // (or 3)
-			0, // (or -1)
-			0, //
-			3, //
-			5, //
-			1, //
-			3, //
-			6, //
-			2, //
-			4, //
-			0, //
-			2, //
-	};
-
-	static private TreeMap<Integer, Month[]> _OffsetToMonths = new TreeMap<>();
+	final private static int[] _CenturyOffsets;
 	static {
-		_OffsetToMonths.put(0, new Month[] { Month.FEBRUARY, Month.MARCH, Month.NOVEMBER });
-		_OffsetToMonths.put(1, new Month[] { Month.JUNE });
-		_OffsetToMonths.put(2, new Month[] { Month.SEPTEMBER, Month.DECEMBER });
-		_OffsetToMonths.put(3, new Month[] { Month.APRIL, Month.JULY });
-		_OffsetToMonths.put(4, new Month[] { Month.JANUARY, Month.OCTOBER });
-		_OffsetToMonths.put(5, new Month[] { Month.MAY });
-		_OffsetToMonths.put(6, new Month[] { Month.AUGUST });
+		final DayOfWeek[] centuryAnchors = { //
+				DayOfWeek.TUESDAY, // 2000
+				DayOfWeek.SUNDAY, // 1700
+				DayOfWeek.FRIDAY, // 1800
+				DayOfWeek.WEDNESDAY // 1900
+		};
+		_CenturyOffsets = new int[centuryAnchors.length];
+		IntStream.range(0, centuryAnchors.length).forEach(k -> {
+			_CenturyOffsets[k] = (centuryAnchors[k].ordinal() + 1) % 7;
+		});
 	}
 
-	final private static DayOfWeek[] _Anchors = { //
-			DayOfWeek.TUESDAY, // 2000
-			DayOfWeek.SUNDAY, // 1700
-			DayOfWeek.FRIDAY, // 1800
-			DayOfWeek.WEDNESDAY // 1900
-	};
-
 	final LocalDate _localDate;
-	final DayOfWeek _anchor;
-	final int _ddEffect;
-	final int _q, _r0, _r1;
+	final int _centuryOffset;
+	final int _yearOffset;
+	final int _monthOffset;
+	final int _dayOfMonth;
 	final DayOfWeek _answer;
 
 	private MyDayOfWeek(final LocalDate localDate) {
 		_localDate = localDate;
 		final int yyyy = _localDate.getYear();
 
-		_anchor = _Anchors[(yyyy / 100) % 4];
-		final int anchorInt = _anchor.get(ChronoField.DAY_OF_WEEK);
+		_centuryOffset = _CenturyOffsets[(yyyy / 100) % 4];
 
-		/** Get monthToOffset and add it to dd. */
-		_ddEffect = getDdEffect();
-
-		/** Component from year within century: */
 		final int yy = yyyy % 100;
-		_q = yy / 12;
-		_r0 = yy % 12;
-		_r1 = _r0 / 4;
+		final int q = yy / 12;
+		final int r0 = yy % 12;
+		final int r1 = r0 / 4;
+		_yearOffset = q + r0 + r1;
 
-		/** Grand sum, and convert to oneToSeven. */
-		final int grandSum0 = (anchorInt + _ddEffect + _q + _r0 + _r1) % 7;
-		final int oneToSeven = grandSum0 + (grandSum0 <= 0 ? 7 : 0);
+		final int oneToTwelve = _localDate.getMonth().getValue();
+		final int monthOffsetWithoutShift = _MonthToOffset[oneToTwelve - 1];
+		if (oneToTwelve > 2 || yyyy % 4 != 0) {
+			_monthOffset = monthOffsetWithoutShift;
+		} else if (yyyy % 100 == 0) {
+			_monthOffset = monthOffsetWithoutShift - (yyyy % 400 == 0 ? 1 : 0);
+		} else {
+			_monthOffset = monthOffsetWithoutShift - 1;
+		}
+
+		_dayOfMonth = localDate.getDayOfMonth();
+
+		final int sum = (_centuryOffset + _yearOffset + _monthOffset + _dayOfMonth) % 7;
+		final int oneToSeven = sum + (sum <= 0 ? 7 : 0);
 		_answer = DayOfWeek.of(oneToSeven);
 	}
 
-	private int getDdEffect() {
-		final int yyyy = _localDate.getYear();
-		final int oneToTwelve = _localDate.getMonth().getValue();
-		final int dd = _localDate.getDayOfMonth();
-		final int offset = _MonthToOffset[oneToTwelve];
-
-		final boolean isLeapYear;
-		if (yyyy % 4 != 0) {
-			isLeapYear = false;
-		} else if (yyyy % 100 == 0) {
-			isLeapYear = yyyy % 400 == 0;
-		} else {
-			isLeapYear = true;
-		}
-		final int ddd = dd + offset;
-		return ddd + ((isLeapYear && oneToTwelve <= 2) ? -1 : 0);
-	}
-
 	private String getString() {
-		final int dd = _localDate.getDayOfMonth();
-		final String anchor = _anchor.getDisplayName(TextStyle.SHORT, Locale.US);
-
-		return String.format("%s. Anchr[%s] dd/Effect[%2d:%2d] q/r0,r1[%2d/%2d/%d:%d]:: %s!", //
-				_Formatter.format(_localDate), //
-				anchor, //
-				dd, _ddEffect, //
-				_q, _r0, _r1, (_q + _r0 + _r1) % 7, //
-				_answer.getDisplayName(TextStyle.SHORT, Locale.US) //
-		);
+		return String.format("%s. Cntry[%d] Yr[%d] Mnth[%d] DOM[%d]: %s", _Formatter.format(_localDate), _centuryOffset,
+				_yearOffset, _monthOffset, _dayOfMonth, _answer.getDisplayName(TextStyle.SHORT, Locale.US));
 	}
 
 	@Override
@@ -143,13 +94,22 @@ public class MyDayOfWeek {
 			System.err.printf("\nFail: %s yielded %s instead of %s.", dateString,
 					dayOfWeek1.getDisplayName(TextStyle.SHORT, Locale.US),
 					dayOfWeek0.getDisplayName(TextStyle.SHORT, Locale.US));
+			new Exception().printStackTrace();
 			System.exit(33);
 		}
 	}
 
 	private static void finishUp() {
+		final TreeMap<Integer, Month[]> monthOffsetToMonth = new TreeMap<>();
+		monthOffsetToMonth.put(0, new Month[] { Month.FEBRUARY, Month.MARCH, Month.NOVEMBER });
+		monthOffsetToMonth.put(1, new Month[] { Month.JUNE });
+		monthOffsetToMonth.put(2, new Month[] { Month.SEPTEMBER, Month.DECEMBER });
+		monthOffsetToMonth.put(3, new Month[] { Month.APRIL, Month.JULY });
+		monthOffsetToMonth.put(4, new Month[] { Month.JANUARY, Month.OCTOBER });
+		monthOffsetToMonth.put(5, new Month[] { Month.MAY });
+		monthOffsetToMonth.put(6, new Month[] { Month.AUGUST });
 		final String[] s = { "" };
-		_OffsetToMonths.forEach((offset, months) -> {
+		monthOffsetToMonth.forEach((offset, months) -> {
 			s[0] += "\n" + Integer.toString(offset) + ": ";
 			boolean first = true;
 			for (final Month m : months) {
@@ -163,7 +123,7 @@ public class MyDayOfWeek {
 		System.out.printf("\n%s", s[0]);
 	}
 
-	public static void main1(final String[] args) {
+	public static void main(final String[] args) {
 		final LocalDate startDate = LocalDate.of(1900, 1, 1);
 		final LocalDate endDate = LocalDate.now();
 		final long nDays = ChronoUnit.DAYS.between(startDate, endDate);
@@ -173,9 +133,7 @@ public class MyDayOfWeek {
 		finishUp();
 	}
 
-	/** Anchor + dayOfMonth + monthOffset + q + r0 + r1. */
-
-	public static void main(final String[] args) {
+	public static void main1(final String[] args) {
 		final String[] dateStrings = { //
 				"1900-01-01", //
 				"1900-01-02", //
