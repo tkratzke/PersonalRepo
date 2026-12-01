@@ -120,7 +120,6 @@
 		<module>giBillModule</module>
 		<module>irsModule</module>
 		<module>linearSystemGeneratorModule</module>
-		<module>miscPuzzlesModule</module>
 		<module>sudokuModule</module>
 		<module>myDayOfWeekModule</module>
 		<module>pentominoesModule</module>
