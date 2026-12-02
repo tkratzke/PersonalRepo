@@ -19,6 +19,7 @@ import com.skagit.advMath.mitLinearAlgebra.RandomMatrixBuilder;
 import com.skagit.utils.CombinatoricTools;
 import com.skagit.utils.MyFraction;
 import com.skagit.utils.NumericalRoutines;
+import com.skagit.utils.PermutationTools;
 import com.skagit.utils.ResourcesLister;
 import com.skagit.utils.StaticUtilities;
 
@@ -336,6 +337,23 @@ class LinearSystemStatics {
 					}
 				}
 			}
+		}
+		/**
+		 * If it is easy enough, permute rows and columns to make it at least look
+		 * difficult.
+		 */
+		if (difficulty._ezM >= difficulty._m - 1) {
+			final int n = coefs[0].length;
+			final int[] rowPerm = PermutationTools.randomPermutation(m, r);
+			final int[] columnPerm = PermutationTools.randomPermutation(n, r);
+			final double[][] permedCoefs = new double[m][];
+			for (int i = 0; i < m; ++i) {
+				permedCoefs[i] = new double[n];
+				for (int j = 0; j < n; ++j) {
+					permedCoefs[i][j] = coefs[rowPerm[i]][columnPerm[j]];
+				}
+			}
+			return permedCoefs;
 		}
 		return coefs;
 	}

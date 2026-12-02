@@ -19,6 +19,7 @@ import com.skagit.utils.StaticUtilities;
 
 class Difficulty implements Comparable<Difficulty> {
 
+	final static boolean _TriOnly = System.getProperty("TriOnly") != null;
 	final static boolean _UseInitialDifficultyOnly = System.getProperty("UseInitialDifficultyOnly") != null;
 	final static Difficulty[] _GivenDifficulties;
 	static {
@@ -48,7 +49,7 @@ class Difficulty implements Comparable<Difficulty> {
 					} catch (final IOException e) {
 					}
 				}
-				if (!_UseInitialDifficultyOnly) {
+				if (!_UseInitialDifficultyOnly && !_TriOnly) {
 					final String s0 = (String) properties.get("Given_Difficulties");
 					if (s0 != null) {
 						final String s = s0.trim();
@@ -71,7 +72,7 @@ class Difficulty implements Comparable<Difficulty> {
 						}
 					}
 				}
-				if (difficultyList.isEmpty()) {
+				if (_UseInitialDifficultyOnly && !_TriOnly) {
 					final String s1 = ((String) properties.get("Initial"));
 					if (s1 != null) {
 						final String s = s1.trim();
@@ -84,6 +85,16 @@ class Difficulty implements Comparable<Difficulty> {
 								difficultyList.add(new Difficulty(m, ezM, singular));
 							} catch (final NumberFormatException e) {
 							}
+						}
+					}
+				}
+				if (!_UseInitialDifficultyOnly && _TriOnly) {
+					final String s1 = ((String) properties.get("Initial_Tri"));
+					if (s1 != null) {
+						try {
+							final int m = Integer.parseInt(s1.trim());
+							difficultyList.add(new Difficulty(m, m, /* singular= */false));
+						} catch (final NumberFormatException e) {
 						}
 					}
 				}
@@ -154,6 +165,10 @@ class Difficulty implements Comparable<Difficulty> {
 	}
 
 	Difficulty oldGetHarder() {
+		if (_TriOnly) {
+			final int newM = Math.min(8, _m + 1);
+			return new Difficulty(newM, newM, /* singular= */false);
+		}
 		if (_ezM > 0) {
 			return new Difficulty(_m, _ezM - 1, /* singular= */false);
 		}
@@ -165,6 +180,10 @@ class Difficulty implements Comparable<Difficulty> {
 	}
 
 	Difficulty oldGetEasier() {
+		if (_TriOnly) {
+			final int newM = Math.max(_m - 1, 1);
+			return new Difficulty(newM, newM, /* singular= */false);
+		}
 		if (_singular) {
 			return new Difficulty(_m, 0, /* singular= */false);
 		}
