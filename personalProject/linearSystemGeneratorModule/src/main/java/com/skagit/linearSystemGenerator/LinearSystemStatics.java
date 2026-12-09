@@ -167,8 +167,6 @@ class LinearSystemStatics {
 		}
 		_GivenDifficulties = difficultyList.toArray(new Difficulty[difficultyList.size()]);
 		Arrays.sort(_GivenDifficulties);
-		Arrays.stream(_GivenDifficulties).forEach(d -> System.out.println(d.getString()));
-		System.exit(28);
 	}
 
 	static String getNominalEqutnName(final int m, final int i) {
