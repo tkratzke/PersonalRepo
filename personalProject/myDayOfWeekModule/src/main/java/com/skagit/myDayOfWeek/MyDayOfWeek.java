@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
 import java.util.Locale;
 
 /**
@@ -21,20 +20,10 @@ public class MyDayOfWeek {
 	final private static int[] _CenturyToOffset = { 2 /* 2000 */, 0 /* 1700 */, 5/* 1800 */, 3/* 1900 */ };
 
 	final static private int _YearToOffset(final int yy) {
-		final int q = yy / 12;
-		final int r0 = yy % 12;
-		final int r1 = r0 / 4;
-		return (q + r0 + r1) % 7;
-	}
-
-	final static private int _Shift(final int yyyy, final int oneToTwelve) {
-		if (oneToTwelve > 2 || yyyy % 4 != 0) {
-			return 0;
-		}
-		if (yyyy % 100 == 0) {
-			return yyyy % 400 == 0 ? 1 : 0;
-		}
-		return 1;
+		final int q0 = yy / 12;
+		final int r = yy % 12;
+		final int q1 = r / 4;
+		return (q0 + r + q1) % 7;
 	}
 
 	final private static int[] _MonthToOffset = { //
@@ -51,7 +40,7 @@ public class MyDayOfWeek {
 	final int _yearOffset;
 	final int _monthOffset;
 	final int _dayOfMonth;
-	final int _shift;
+	final int _leapYearAdj;
 	final DayOfWeek _answer;
 
 	private MyDayOfWeek(final LocalDate localDate) {
@@ -63,17 +52,28 @@ public class MyDayOfWeek {
 		_yearOffset = _YearToOffset(yyyy % 100);
 		_monthOffset = _MonthToOffset[oneToTwelve - 1];
 		_dayOfMonth = localDate.getDayOfMonth();
-		_shift = _Shift(yyyy, oneToTwelve);
+		if (oneToTwelve > 2 || yyyy % 4 != 0) {
+			_leapYearAdj = 0;
+		} else if (yyyy % 100 == 0) {
+			_leapYearAdj = yyyy % 400 == 0 ? 1 : 0;
+		} else {
+			_leapYearAdj = 1;
+		}
 
-		final int sum = (_centuryOffset + _yearOffset + _monthOffset + _dayOfMonth - _shift) % 7;
+		final int sum = (_centuryOffset + _yearOffset + _monthOffset + _dayOfMonth - _leapYearAdj) % 7;
 		final int oneToSeven = sum + (sum <= 0 ? 7 : 0);
 		_answer = DayOfWeek.of(oneToSeven);
 	}
 
 	private String getString() {
-		final StringBuilder s0 = new StringBuilder().append(String.format("%s. %d + %d + %d + %2d",
-				_Formatter.format(_localDate), _centuryOffset, _yearOffset, _monthOffset, _dayOfMonth));
-		s0.append(_shift != 0 ? String.format(" - %d. ", _shift) : String.format(".%4s ", ""));
+		final int yyyy = _localDate.getYear();
+		final int yy = yyyy % 100;
+		final int q0 = yy / 12;
+		final int r = yy % 12;
+		final int q1 = r / 4;
+		final StringBuilder s0 = new StringBuilder().append(String.format("%s. %d + (%d+%d+%d) + %d + %d",
+				_Formatter.format(_localDate), _centuryOffset, q0 % 7, r % 7, q1 % 7, _monthOffset, _dayOfMonth % 7));
+		s0.append(_leapYearAdj != 0 ? String.format(" - %d. ", _leapYearAdj) : String.format(".%4s ", ""));
 		s0.append(_answer.getDisplayName(TextStyle.SHORT, Locale.US));
 		return s0.toString();
 	}
@@ -109,6 +109,7 @@ public class MyDayOfWeek {
 
 	public static void main(final String[] args) {
 		final String[] dateStrings = { //
+				"2025-09-17", //
 				"1900-01-01", //
 				"1900-01-02", //
 				"1900-02-28", //
@@ -131,8 +132,9 @@ public class MyDayOfWeek {
 				"2000-01-01", //
 				"2001-09-11", //
 				"2023-03-03", //
+				"1955-09-05", //
 		};
-		Arrays.sort(dateStrings);
+		// Arrays.sort(dateStrings);
 		final int nDateStrings = dateStrings.length;
 		for (int k = 0; k < nDateStrings; ++k) {
 			final String dateString = dateStrings[k];

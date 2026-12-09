@@ -16,6 +16,11 @@
 			<artifactId>advMathModule</artifactId>
 			<version>${personalProject.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>com.skagit</groupId>
+			<artifactId>fakeLsg</artifactId>
+			<version>${personalProject.version}</version>
+		</dependency>
 	</dependencies>
 
 </project>

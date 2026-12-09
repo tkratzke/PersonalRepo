@@ -128,11 +128,11 @@ public class LinearSystemGenerator {
 	private LinearSystem getNextLinearSystem(final boolean giveUp) {
 		final Difficulty difficulty;
 		if (_linearSystem == null) {
-			difficulty = Difficulty._GivenDifficulties[0];
+			difficulty = LinearSystemStatics._GivenDifficulties[0];
 		} else {
 			difficulty = _linearSystem.getEasier(giveUp) ? //
-					_linearSystem._difficulty.getEasier() : //
-					_linearSystem._difficulty.getHarder();
+					LinearSystemStatics.getEasier(_linearSystem, _linearSystem._difficulty) : //
+					LinearSystemStatics.getHarder(_linearSystem, _linearSystem._difficulty);
 		}
 		final Random r = _rmb.getRng();
 		final double[][] coefsDbl = LinearSystemStatics.generateLinearSystemDbl(_rmb, difficulty);
