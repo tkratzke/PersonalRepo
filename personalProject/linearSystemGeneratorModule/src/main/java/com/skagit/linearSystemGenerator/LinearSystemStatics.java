@@ -360,7 +360,7 @@ class LinearSystemStatics {
 		final int m = difficulty._m, ezM = difficulty._ezM;
 		if (_TriOnly) {
 			final int newM = Math.min(8, m + 1);
-			return new Difficulty(newM, newM, /* singular= */false);
+			return new Difficulty(newM, newM - 1, /* singular= */false);
 		}
 		if (ezM > 0) {
 			return new Difficulty(m, ezM - 1, /* singular= */false);

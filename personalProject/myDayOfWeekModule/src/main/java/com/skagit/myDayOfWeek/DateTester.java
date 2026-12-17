@@ -2,8 +2,6 @@ package com.skagit.myDayOfWeek;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -51,7 +49,6 @@ public class DateTester {
 	private static final int _NInQuiz;
 	private static final LocalDate _StartDate;
 	private static final LocalDate _EndDate;
-	private static final DateTimeFormatter _DateFormatter;
 	static {
 		long seed;
 		try {
@@ -83,20 +80,10 @@ public class DateTester {
 			endDate = LocalDate.parse("2100-01-01");
 		}
 		_EndDate = endDate;
-		DateTimeFormatter dateFormatter;
-		try {
-			dateFormatter = DateTimeFormatter.ofPattern(System.getProperty("DateFormatter")).withLocale(Locale.US);
-		} catch (final Exception e) {
-			dateFormatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy").withLocale(Locale.US);
-		}
-		_DateFormatter = dateFormatter;
 	}
 
 	public static void main(final String[] args) {
-		/**
-		 * _Seed = -1 means super-random, seed = 0 means use 10291953, and any other
-		 * seed means to use that.
-		 */
+		/** _Seed = -1 means super-random, 0 means 10291953, else, use given. */
 		final Random r;
 		if (_Seed == -1) {
 			r = new Random();
@@ -118,7 +105,7 @@ public class DateTester {
 						System.out.println();
 						onFirstLine = false;
 					}
-					System.out.printf("%s: Enter day of Week (Q=quit): ", _DateFormatter.format(date));
+					System.out.printf("%s: Enter day of Week (Q=quit): ", MyDayOfWeek._DateFormatter.format(date));
 					final String s = sysInScanner.next();
 					if (s.length() == 0 || s.toLowerCase().charAt(0) == 'q') {
 						break OUTSIDE_LOOP;

@@ -2,10 +2,12 @@ package com.skagit.myDayOfWeek;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * <pre>
@@ -15,7 +17,17 @@ import java.util.Locale;
  */
 
 public class MyDayOfWeek {
-	private static final DateTimeFormatter _Formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+	static final DateTimeFormatter _DateFormatter;
+	static {
+		DateTimeFormatter dateFormatter;
+		try {
+			dateFormatter = DateTimeFormatter.ofPattern(System.getProperty("DateFormatter")).withLocale(Locale.US);
+		} catch (final Exception e) {
+			dateFormatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy").withLocale(Locale.US);
+		}
+		_DateFormatter = dateFormatter;
+
+	}
 
 	final private static int[] _CenturyToOffset = { 2 /* 2000 */, 0 /* 1700 */, 5/* 1800 */, 3/* 1900 */ };
 
@@ -26,12 +38,20 @@ public class MyDayOfWeek {
 		return (q0 + r + q1) % 7;
 	}
 
-	final private static int[] _MonthToOffset = { //
-			/* Jan= */4, /* Feb= */0, /* Mar= */0, //
-			/* Apr= */3, /* May= */5, /* Jun= */1, //
-			/* Jul= */3, /* Aug= */6, /* Sep= */2, //
-			/* Oct= */4, /* Nov= */0, /* Dec= */2, //
-	};
+	final private static Map<Month, Integer> _MonthToOffset = Map.ofEntries(//
+			java.util.Map.entry(Month.FEBRUARY, 0), //
+			java.util.Map.entry(Month.MARCH, 0), //
+			java.util.Map.entry(Month.NOVEMBER, 0), //
+			java.util.Map.entry(Month.JUNE, 1), //
+			java.util.Map.entry(Month.SEPTEMBER, 2), //
+			java.util.Map.entry(Month.DECEMBER, 2), //
+			java.util.Map.entry(Month.APRIL, 3), //
+			java.util.Map.entry(Month.JULY, 3), //
+			java.util.Map.entry(Month.JANUARY, 4), //
+			java.util.Map.entry(Month.OCTOBER, 4), //
+			java.util.Map.entry(Month.MAY, 5), //
+			java.util.Map.entry(Month.AUGUST, 6) //
+	);
 
 	final LocalDate _localDate;
 	final int _centuryOffset;
@@ -44,12 +64,13 @@ public class MyDayOfWeek {
 	MyDayOfWeek(final LocalDate localDate) {
 		_localDate = localDate;
 		final int yyyy = _localDate.getYear();
-		final int oneToTwelve = _localDate.getMonth().getValue();
 
 		_centuryOffset = _CenturyToOffset[(yyyy / 100) % 4];
 		_yearOffset = _YearToOffset(yyyy % 100);
-		_monthOffset = _MonthToOffset[oneToTwelve - 1];
+		final Month month = _localDate.getMonth();
+		_monthOffset = _MonthToOffset.get(month);
 		_dayOfMonth = localDate.getDayOfMonth();
+		final int oneToTwelve = month.getValue();
 		if (oneToTwelve > 2 || yyyy % 4 != 0) {
 			_leapYearAdj = 0;
 		} else if (yyyy % 100 == 0) {
@@ -69,8 +90,12 @@ public class MyDayOfWeek {
 		final int q0 = yy / 12;
 		final int r = yy % 12;
 		final int q1 = r / 4;
-		final StringBuilder s0 = new StringBuilder().append(String.format("%s. %d + (%d+%d+%d) + %d + %d",
-				_Formatter.format(_localDate), _centuryOffset, q0 % 7, r % 7, q1 % 7, _monthOffset, _dayOfMonth % 7));
+		final StringBuilder s0 = new StringBuilder().append(String.format("%s. %d + %d + %d + (%d+%d+%d=%d)", //
+				_DateFormatter.format(_localDate), //
+				_monthOffset, _dayOfMonth % 7, //
+				_centuryOffset, //
+				q0 % 7, r % 7, q1 % 7, (q0 + r + q1) % 7//
+		));
 		s0.append(_leapYearAdj != 0 ? String.format(" - %d. ", _leapYearAdj) : String.format(".%4s ", ""));
 		s0.append(_answer.getDisplayName(TextStyle.SHORT, Locale.US));
 		return s0.toString();
@@ -82,11 +107,11 @@ public class MyDayOfWeek {
 	}
 
 	private static void processLocalDate(final LocalDate localDate) {
-		final String dateString = _Formatter.format(localDate);
+		final String dateString = _DateFormatter.format(localDate);
 		final DayOfWeek dayOfWeek0 = localDate.getDayOfWeek();
 		final MyDayOfWeek myDayOfWeek = new MyDayOfWeek(localDate);
 		final DayOfWeek dayOfWeek1 = myDayOfWeek._answer;
-		System.out.printf("\n%s", myDayOfWeek.getString());
+		System.out.printf("%s", myDayOfWeek.getString());
 		if (dayOfWeek0 != dayOfWeek1) {
 			System.err.printf("\nFail: %s yielded %s instead of %s.", dateString,
 					dayOfWeek1.getDisplayName(TextStyle.SHORT, Locale.US),
@@ -106,39 +131,20 @@ public class MyDayOfWeek {
 	}
 
 	public static void main(final String[] args) {
-		final String[] dateStrings = { //
-				"2025-09-17", //
-				"1900-01-01", //
-				"1900-01-02", //
-				"1900-02-28", //
-				"1900-03-01", //
-				"2000-02-29", //
-				"1941-12-07", //
-				"1948-04-04", //
-				"1949-09-30", //
-				"1951-05-24", //
-				"1953-10-29", //
-				"1955-04-18", //
-				"1958-02-18", //
-				"1960-10-29", //
-				"1963-11-22", //
-				"1979-12-29", //
-				"1980-05-18", //
-				"1982-08-13", //
-				"1985-03-02", //
-				"1991-01-05", //
-				"2000-01-01", //
-				"2001-09-11", //
-				"2023-03-03", //
-				"1955-09-05", //
+		final LocalDate[] localDates = { //
+				LocalDate.of(1923, 9, 17), //
+				LocalDate.of(1926, 8, 14), //
+				LocalDate.of(1948, 9, 30), //
+				LocalDate.of(1952, 2, 28), //
+				LocalDate.of(1952, 2, 29), //
+				LocalDate.of(1952, 3, 1)//
 		};
-		// Arrays.sort(dateStrings);
-		final int nDateStrings = dateStrings.length;
-		for (int k = 0; k < nDateStrings; ++k) {
-			final String dateString = dateStrings[k];
-			final LocalDate localDate = LocalDate.parse(dateString, _Formatter);
-			processLocalDate(localDate);
+		final int nDates = localDates.length;
+		for (int k = 0; k < nDates; ++k) {
+			if (k > 0) {
+				System.out.println();
+			}
+			processLocalDate(localDates[k]);
 		}
 	}
-
 }

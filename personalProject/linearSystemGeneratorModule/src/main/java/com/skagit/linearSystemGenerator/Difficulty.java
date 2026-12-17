@@ -30,7 +30,7 @@ class Difficulty implements Comparable<Difficulty> {
 	}
 
 	public String getString() {
-		return String.format("[m,ezM]=[%d,%d%s]", _m, _ezM, _singular ? ",Snglr" : ",NonSnglr");
+		return String.format("[m,ezM]=[%d,%d]%s", _m, _ezM, _singular ? ", Snglr" : "");
 	}
 
 	@Override
