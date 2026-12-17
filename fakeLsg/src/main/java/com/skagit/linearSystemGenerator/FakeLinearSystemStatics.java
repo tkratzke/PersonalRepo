@@ -30,12 +30,13 @@ class FakeLinearSystemStatics {
 	final static boolean _TriOnly;
 	final static boolean _UseInitialDifficultyOnly;
 	final static Difficulty[] _GivenDifficulties;
+	final static private String _PropertiesFileRegEx = System.getProperty("PropertiesFileRegEx");
 
 	static {
 		final Class<?> clazz = StaticUtilities.getMyClass();
 		final Package pckg = clazz.getPackage();
 		_RunProperties = new Properties();
-		final ResourcesLister.Resource[] rsrcs = ResourcesLister.getRsrcs(pckg, ".*.properties");
+		final ResourcesLister.Resource[] rsrcs = ResourcesLister.getRsrcs(pckg, _PropertiesFileRegEx);
 		Arrays.stream(rsrcs)//
 				.forEach(rsrc -> {
 					System.out.println(rsrc.getString());

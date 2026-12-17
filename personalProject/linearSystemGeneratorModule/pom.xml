@@ -22,7 +22,7 @@
 			<artifactId>fakeLsg</artifactId>
 			<version>${personalProject.version}</version>
 		</dependency>
-		-->
+		 -->
 	</dependencies>
 
 </project>
