@@ -27,12 +27,10 @@ public class MyDayOfWeek {
 	}
 
 	final private static int[] _MonthToOffset = { //
-			4, // (or 3)
-			0, // (or -1)
-			0, //
-			3, 5, 1, //
-			3, 6, 2, //
-			4, 0, 2, //
+			/* Jan= */4, /* Feb= */0, /* Mar= */0, //
+			/* Apr= */3, /* May= */5, /* Jun= */1, //
+			/* Jul= */3, /* Aug= */6, /* Sep= */2, //
+			/* Oct= */4, /* Nov= */0, /* Dec= */2, //
 	};
 
 	final LocalDate _localDate;
@@ -43,7 +41,7 @@ public class MyDayOfWeek {
 	final int _leapYearAdj;
 	final DayOfWeek _answer;
 
-	private MyDayOfWeek(final LocalDate localDate) {
+	MyDayOfWeek(final LocalDate localDate) {
 		_localDate = localDate;
 		final int yyyy = _localDate.getYear();
 		final int oneToTwelve = _localDate.getMonth().getValue();

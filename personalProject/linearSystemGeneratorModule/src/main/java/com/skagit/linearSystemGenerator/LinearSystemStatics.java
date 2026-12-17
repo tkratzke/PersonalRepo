@@ -19,7 +19,7 @@ import com.skagit.utils.ResourcesLister;
 import com.skagit.utils.StaticUtilities;
 
 class LinearSystemStatics {
-	final static String _PropertiesFileName;
+	final static String _PropertiesFileRegEx;
 	final static Properties _RunProperties;
 
 	final static long _Seed;
@@ -43,13 +43,8 @@ class LinearSystemStatics {
 		final Class<?> clazz = StaticUtilities.getMyClass();
 		final Package pckg = clazz.getPackage();
 		_RunProperties = new Properties();
-		final String propertiesFileName = System.getProperty("PropertiesFile");
-		if (propertiesFileName.toLowerCase().endsWith(".properties")) {
-			_PropertiesFileName = propertiesFileName;
-		} else {
-			_PropertiesFileName = propertiesFileName + ".properties";
-		}
-		final ResourcesLister.Resource[] rsrcs = ResourcesLister.getRsrcs(pckg, _PropertiesFileName);
+		_PropertiesFileRegEx = System.getProperty("PropertiesFileRegEx");
+		final ResourcesLister.Resource[] rsrcs = ResourcesLister.getRsrcs(pckg, _PropertiesFileRegEx);
 		Arrays.stream(rsrcs).forEach(rsrc -> System.out.println(rsrc.getString()));
 		if (rsrcs.length != 1) {
 			System.exit(30);
