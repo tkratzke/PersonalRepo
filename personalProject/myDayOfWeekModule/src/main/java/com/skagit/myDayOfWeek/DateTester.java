@@ -50,7 +50,7 @@ public class DateTester {
 	private static final LocalDate _StartDate;
 	private static final LocalDate _EndDate;
 	static {
-		long seed;
+		long seed = -1L;
 		try {
 			seed = Long.getLong("Seed");
 		} catch (final Exception e) {
@@ -98,8 +98,8 @@ public class DateTester {
 		try (Scanner sysInScanner = new Scanner(System.in)) {
 			OUTSIDE_LOOP: for (;;) {
 				final long millis0 = System.currentTimeMillis();
-				int nRight = 0;
-				for (int k = 0; k < _NInQuiz; ++k) {
+				int nRight = 0, nWrong = 0;
+				for (int k = 0; k < _NInQuiz;) {
 					final LocalDate date = dateGenerator.generateRandomDate();
 					if (!onFirstLine) {
 						System.out.println();
@@ -114,13 +114,15 @@ public class DateTester {
 					final DayOfWeek dayOfWeek1 = date.getDayOfWeek();
 					if (dayOfWeek0 == dayOfWeek1) {
 						++nRight;
+						++k;
 					} else {
 						System.out.printf("\tWrong, right answer is %s.\n", dayOfWeek1.toString());
+						++nWrong;
 					}
-
 				}
-				System.out.printf("\n%d of %d right, took %f seconds per try.\n\n\n", nRight, _NInQuiz,
-						(System.currentTimeMillis() - millis0) / (1000d * _NInQuiz));
+				final int nTotal = nRight + nWrong;
+				System.out.printf("\n%d of %d right, took %f seconds per try.\n\n\n", nRight, nTotal,
+						(System.currentTimeMillis() - millis0) / (1000d * nTotal));
 			}
 		} catch (final Exception e) {
 			e.printStackTrace();
