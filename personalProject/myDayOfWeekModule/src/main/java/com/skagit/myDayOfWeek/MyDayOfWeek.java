@@ -29,34 +29,39 @@ public class MyDayOfWeek {
 
 	}
 
-	final private static int[] _CenturyToOffset = { 2 /* 2000 */, 0 /* 1700 */, 5/* 1800 */, 3/* 1900 */ };
+	final private static int[] _CenturyEffects = { //
+			2, // 2000
+			0, // 1700
+			5, // 1800
+			3, // 1900
+	};
 
-	final static private int _YearToOffset(final int yy) {
+	final static private int _YearEffect(final int yy) {
 		final int q0 = yy / 12;
 		final int r = yy % 12;
 		final int q1 = r / 4;
 		return (q0 + r + q1) % 7;
 	}
 
-	final private static Map<Month, Integer> _MonthToOffset = Map.ofEntries(//
-			java.util.Map.entry(Month.FEBRUARY, 0), //
-			java.util.Map.entry(Month.MARCH, 0), //
-			java.util.Map.entry(Month.NOVEMBER, 0), //
-			java.util.Map.entry(Month.JUNE, 1), //
-			java.util.Map.entry(Month.SEPTEMBER, 2), //
-			java.util.Map.entry(Month.DECEMBER, 2), //
-			java.util.Map.entry(Month.APRIL, 3), //
-			java.util.Map.entry(Month.JULY, 3), //
-			java.util.Map.entry(Month.JANUARY, 4), //
-			java.util.Map.entry(Month.OCTOBER, 4), //
-			java.util.Map.entry(Month.MAY, 5), //
-			java.util.Map.entry(Month.AUGUST, 6) //
+	final private static Map<Month, Integer> _MonthEffects = Map.ofEntries(//
+			Map.entry(Month.FEBRUARY, 0), //
+			Map.entry(Month.MARCH, 0), //
+			Map.entry(Month.NOVEMBER, 0), //
+			Map.entry(Month.JUNE, 1), //
+			Map.entry(Month.SEPTEMBER, 2), //
+			Map.entry(Month.DECEMBER, 2), //
+			Map.entry(Month.APRIL, 3), //
+			Map.entry(Month.JULY, 3), //
+			Map.entry(Month.JANUARY, 4), //
+			Map.entry(Month.OCTOBER, 4), //
+			Map.entry(Month.MAY, 5), //
+			Map.entry(Month.AUGUST, 6) //
 	);
 
 	final LocalDate _localDate;
-	final int _centuryOffset;
-	final int _yearOffset;
-	final int _monthOffset;
+	final int _centuryEffect;
+	final int _yearEffect;
+	final int _monthEffect;
 	final int _dayOfMonth;
 	final int _leapYearAdj;
 	final DayOfWeek _answer;
@@ -64,27 +69,19 @@ public class MyDayOfWeek {
 	MyDayOfWeek(final LocalDate localDate) {
 		_localDate = localDate;
 		final int yyyy = _localDate.getYear();
-
-		_centuryOffset = _CenturyToOffset[(yyyy / 100) % 4];
-		_yearOffset = _YearToOffset(yyyy % 100);
+		_centuryEffect = _CenturyEffects[(yyyy / 100) % 4];
+		_yearEffect = _YearEffect(yyyy % 100);
 		final Month month = _localDate.getMonth();
-		_monthOffset = _MonthToOffset.get(month);
+		_monthEffect = _MonthEffects.get(month);
 		_dayOfMonth = localDate.getDayOfMonth();
-		final int oneToTwelve = month.getValue();
-		if (oneToTwelve > 2 || yyyy % 4 != 0) {
-			_leapYearAdj = 0;
-		} else if (yyyy % 100 == 0) {
-			_leapYearAdj = yyyy % 400 == 0 ? 1 : 0;
-		} else {
-			_leapYearAdj = 1;
-		}
-
-		final int sum = (_centuryOffset + _yearOffset + _monthOffset + _dayOfMonth - _leapYearAdj) % 7;
+		final boolean isLeapYear = (yyyy % 4 != 0) ? false : ((yyyy % 100 != 0) ? true : (yyyy % 400 == 0));
+		_leapYearAdj = (isLeapYear && (month.getValue() <= 2)) ? 1 : 0;
+		final int sum = (_centuryEffect + _yearEffect + _monthEffect + _dayOfMonth - _leapYearAdj) % 7;
 		final int oneToSeven = sum + (sum <= 0 ? 7 : 0);
 		_answer = DayOfWeek.of(oneToSeven);
 	}
 
-	private String getString() {
+	public String getString() {
 		final int yyyy = _localDate.getYear();
 		final int yy = yyyy % 100;
 		final int q0 = yy / 12;
@@ -92,8 +89,8 @@ public class MyDayOfWeek {
 		final int q1 = r / 4;
 		final StringBuilder s0 = new StringBuilder().append(String.format("%s. %d + %d + %d + (%d+%d+%d=%d)", //
 				_DateFormatter.format(_localDate), //
-				_monthOffset, _dayOfMonth % 7, //
-				_centuryOffset, //
+				_monthEffect, _dayOfMonth % 7, //
+				_centuryEffect, //
 				q0 % 7, r % 7, q1 % 7, (q0 + r + q1) % 7//
 		));
 		s0.append(_leapYearAdj != 0 ? String.format(" - %d. ", _leapYearAdj) : String.format(".%4s ", ""));
@@ -118,10 +115,12 @@ public class MyDayOfWeek {
 					dayOfWeek0.getDisplayName(TextStyle.SHORT, Locale.US));
 			new Exception().printStackTrace();
 			System.exit(33);
+		} else {
+			System.out.println();
 		}
 	}
 
-	public static void main0(final String[] args) {
+	public static void main(final String[] args) {
 		final LocalDate startDate = LocalDate.of(1900, 1, 1);
 		final LocalDate endDate = LocalDate.now();
 		final long nDays = ChronoUnit.DAYS.between(startDate, endDate);
@@ -130,8 +129,12 @@ public class MyDayOfWeek {
 		}
 	}
 
-	public static void main(final String[] args) {
+	public static void main0(final String[] args) {
 		final LocalDate[] localDates = { //
+				LocalDate.of(1900, 1, 1), //
+				LocalDate.of(2000, 1, 1), //
+				LocalDate.of(1900, 2, 28), //
+				LocalDate.of(1999, 12, 31), //
 				LocalDate.of(1923, 9, 17), //
 				LocalDate.of(1926, 8, 14), //
 				LocalDate.of(1948, 9, 30), //

@@ -116,10 +116,11 @@ public class DateTester {
 						++nRight;
 						++k;
 					} else {
-						System.out.printf("\tWrong, right answer is %s.\n", dayOfWeek1.toString());
+						System.out.printf("\tWrong, right answer is %s.\n", new MyDayOfWeek(date).getString());
 						++nWrong;
 					}
 				}
+
 				final int nTotal = nRight + nWrong;
 				System.out.printf("\n%d of %d right, took %f seconds per try.\n\n\n", nRight, nTotal,
 						(System.currentTimeMillis() - millis0) / (1000d * nTotal));
