@@ -151,7 +151,7 @@ public class DateTester {
 								++nRight;
 								++k;
 							} else {
-								System.out.printf("\tWrong, right answer is %d.\n", yearEffect0);
+								System.out.printf("\tWrong, right answer is %d.\n", yearEffect1);
 								++nWrong;
 							}
 						} catch (final Exception e) {
