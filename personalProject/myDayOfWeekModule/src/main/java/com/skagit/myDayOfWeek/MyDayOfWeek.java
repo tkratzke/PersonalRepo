@@ -36,11 +36,11 @@ public class MyDayOfWeek {
 			3, // 1900
 	};
 
-	final static private int getYearEffect(final int yy) {
+	final static private int[] getYearEffect(final int yy) {
 		final int q0 = yy / 12;
 		final int r = yy % 12;
 		final int q1 = r / 4;
-		return ((q0 + r + q1) % 7 + 7) % 7;
+		return new int[] { q0, ((r + q1) % 7 + 7) % 7 };
 	}
 
 	final private static Map<Month, Integer> _MonthEffects = Map.ofEntries(//
@@ -62,7 +62,7 @@ public class MyDayOfWeek {
 	final int _monthEffect;
 	final int _dayOfMonth;
 	final int _centuryEffect;
-	final int _yearEffect;
+	final int[] _yearEffect;
 	final int _leapYearAdj;
 	final DayOfWeek _answer;
 
@@ -80,18 +80,24 @@ public class MyDayOfWeek {
 			final boolean isLeapYear = (yyyy % 4 != 0) ? false : ((yyyy % 100 != 0) ? true : (yyyy % 400 == 0));
 			_leapYearAdj = isLeapYear ? 1 : 0;
 		}
-		final int sum = (_centuryEffect + _yearEffect + _monthEffect + _dayOfMonth - _leapYearAdj) % 7;
+		final int sum = (//
+		_centuryEffect + //
+				_yearEffect[0] + _yearEffect[1] + //
+				_monthEffect + _dayOfMonth - //
+				_leapYearAdj) //
+				% 7;
 		final int oneToSeven = sum + (sum <= 0 ? 7 : 0);
 		_answer = DayOfWeek.of(oneToSeven);
 	}
 
 	public String getString() {
 		final int yyyy = _localDate.getYear();
-		final StringBuilder s0 = new StringBuilder().append(String.format("%s. %d + %d + %d + %d", //
+		final int[] yearEffect = getYearEffect(yyyy % 100);
+		final StringBuilder s0 = new StringBuilder().append(String.format("%s. %d + %d + %d + (%d + %d)", //
 				_DateFormatter.format(_localDate), //
 				_monthEffect, _dayOfMonth % 7, //
 				_centuryEffect, //
-				getYearEffect(yyyy % 100)//
+				yearEffect[0], yearEffect[1] //
 		));
 		s0.append(_leapYearAdj != 0 ? String.format(" - %d. ", _leapYearAdj) : String.format(".%4s ", ""));
 		s0.append(_answer.getDisplayName(TextStyle.SHORT, Locale.US));
