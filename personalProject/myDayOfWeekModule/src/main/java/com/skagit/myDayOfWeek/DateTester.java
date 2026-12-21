@@ -49,6 +49,7 @@ public class DateTester {
 	private static final int _NInQuiz;
 	private static final LocalDate _StartDate;
 	private static final LocalDate _EndDate;
+	private static final boolean _StartWithYearEffect;
 	static {
 		long seed = -1L;
 		try {
@@ -80,9 +81,11 @@ public class DateTester {
 			endDate = LocalDate.parse("2100-01-01");
 		}
 		_EndDate = endDate;
+		_StartWithYearEffect = System.getProperty("StartWithYearEffect") != null;
 	}
 
 	public static void main(final String[] args) {
+		boolean testYearEffectOnly = _StartWithYearEffect;
 		/** _Seed = -1 means super-random, 0 means 10291953, else, use given. */
 		final Random r;
 		if (_Seed == -1) {
@@ -99,25 +102,65 @@ public class DateTester {
 			OUTSIDE_LOOP: for (;;) {
 				final long millis0 = System.currentTimeMillis();
 				int nRight = 0, nWrong = 0;
+				boolean syntaxError = false;
+				LocalDate date = null;
 				for (int k = 0; k < _NInQuiz;) {
-					final LocalDate date = dateGenerator.generateRandomDate();
+					if (!syntaxError) {
+						date = dateGenerator.generateRandomDate();
+					}
+					syntaxError = false;
+					final MyDayOfWeek myDayOfWeek = new MyDayOfWeek(date);
 					if (!onFirstLine) {
 						System.out.println();
 						onFirstLine = false;
 					}
-					System.out.printf("%s: Enter day of Week (Q=quit): ", MyDayOfWeek._DateFormatter.format(date));
+					if (!testYearEffectOnly) {
+						System.out.printf("%s: Enter day of Week (Q=quit): ", MyDayOfWeek._DateFormatter.format(date));
+					} else {
+						System.out.printf("%s: Enter YearEffect (Q=quit): ", MyDayOfWeek._DateFormatter.format(date));
+					}
 					final String s = sysInScanner.next();
 					if (s.length() == 0 || s.toLowerCase().charAt(0) == 'q') {
 						break OUTSIDE_LOOP;
 					}
-					final DayOfWeek dayOfWeek0 = convertToDayOfWeek(s);
-					final DayOfWeek dayOfWeek1 = date.getDayOfWeek();
-					if (dayOfWeek0 == dayOfWeek1) {
-						++nRight;
-						++k;
+					if ("change".equals(s.toLowerCase())) {
+						testYearEffectOnly = !testYearEffectOnly;
+						continue OUTSIDE_LOOP;
+					}
+					if (!testYearEffectOnly) {
+						final DayOfWeek dayOfWeek0 = convertToDayOfWeek(s);
+						if (dayOfWeek0 == null) {
+							syntaxError = true;
+						} else {
+							final DayOfWeek dayOfWeek1 = myDayOfWeek._answer;
+							if (dayOfWeek0 == dayOfWeek1) {
+								++nRight;
+								++k;
+							} else {
+								System.out.printf("\tWrong, right answer is %s.\n", new MyDayOfWeek(date).getString());
+								++nWrong;
+							}
+						}
 					} else {
-						System.out.printf("\tWrong, right answer is %s.\n", new MyDayOfWeek(date).getString());
-						++nWrong;
+						int yearEffect0 = 0;
+						try {
+							yearEffect0 = Integer.parseInt(s);
+							yearEffect0 = (yearEffect0 % 7 + 7) % 7;
+							final int yearEffect1 = myDayOfWeek._yearEffect;
+							if (yearEffect0 == yearEffect1) {
+								++nRight;
+								++k;
+							} else {
+								System.out.printf("\tWrong, right answer is %d.\n", yearEffect0);
+								++nWrong;
+							}
+						} catch (final Exception e) {
+							syntaxError = true;
+						}
+					}
+					if (syntaxError) {
+						System.out.printf("\tSYNTAX ERROR.\n");
+						--k;
 					}
 				}
 

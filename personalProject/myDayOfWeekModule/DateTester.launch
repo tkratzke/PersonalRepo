@@ -17,5 +17,5 @@
     <stringAttribute key="org.eclipse.jdt.launching.MODULE_NAME" value="myDayOfWeekModule"/>
     <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="myDayOfWeekModule"/>
     <stringAttribute key="org.eclipse.jdt.launching.SOURCE_PATH_PROVIDER" value="org.eclipse.m2e.launchconfig.sourcepathProvider"/>
-    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-DSeedx=10291953 -DNInQuiz=5 -DStartDate=&quot;1900-01-01&quot; -DEndDate=&quot;2100-01-01&quot; -DDateFormatter=&quot;MMM dd, yyyy&quot;"/>
+    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-DSeed=10291953 -DNInQuiz=5 -DStartDate=&quot;1900-01-01&quot; -DEndDate=&quot;2100-01-01&quot; -DDateFormatter=&quot;MMM dd, yyyy&quot; -DStartWithYearEffect"/>
 </launchConfiguration>
