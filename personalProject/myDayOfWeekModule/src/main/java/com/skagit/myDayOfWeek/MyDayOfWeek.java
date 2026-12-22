@@ -6,8 +6,13 @@ import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import com.skagit.utils.Constants0;
 
 /**
  * <pre>
@@ -18,16 +23,7 @@ import java.util.Map;
 
 public class MyDayOfWeek {
 	static final DateTimeFormatter _DateFormatter;
-	static {
-		DateTimeFormatter dateFormatter;
-		try {
-			dateFormatter = DateTimeFormatter.ofPattern(System.getProperty("DateFormatter")).withLocale(Locale.US);
-		} catch (final Exception e) {
-			dateFormatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy").withLocale(Locale.US);
-		}
-		_DateFormatter = dateFormatter;
-
-	}
+	static final String _CheatSheet;
 
 	final private static int[] _CenturyEffects = { //
 			2, // 1600, 2000, ...
@@ -35,13 +31,6 @@ public class MyDayOfWeek {
 			5, // 1800
 			3, // 1900
 	};
-
-	final static private int[] getYearEffect(final int yy) {
-		final int q0 = yy / 12;
-		final int r = yy % 12;
-		final int q1 = r / 4;
-		return new int[] { q0, ((r + q1) % 7 + 7) % 7 };
-	}
 
 	final private static Map<Month, Integer> _MonthEffects = Map.ofEntries(//
 			Map.entry(Month.FEBRUARY, 0), //
@@ -57,6 +46,86 @@ public class MyDayOfWeek {
 			Map.entry(Month.MAY, 5), //
 			Map.entry(Month.AUGUST, 6) //
 	);
+
+	static {
+		DateTimeFormatter dateFormatter;
+		try {
+			dateFormatter = DateTimeFormatter.ofPattern(System.getProperty("DateFormatter")).withLocale(Locale.US);
+		} catch (final Exception e) {
+			dateFormatter = DateTimeFormatter.ofPattern("MMMM dd, yyyy").withLocale(Locale.US);
+		}
+		_DateFormatter = dateFormatter;
+		final TreeMap<Integer, TreeSet<Month>> inverse0 = new TreeMap<>();
+		for (final Map.Entry<Month, Integer> entry : _MonthEffects.entrySet()) {
+			final Month month = entry.getKey();
+			final int monthEffect = entry.getValue();
+			TreeSet<Month> theseMonths = inverse0.get(monthEffect);
+			if (theseMonths == null) {
+				theseMonths = new TreeSet<>();
+				inverse0.put(monthEffect, theseMonths);
+			}
+			theseMonths.add(month);
+		}
+		final TreeMap<Integer, String> inverse1 = new TreeMap<>();
+		for (final Map.Entry<Integer, TreeSet<Month>> entry : inverse0.entrySet()) {
+			final int monthEffect = entry.getKey();
+			String s = "{";
+			for (final Month month : entry.getValue()) {
+				if (s.length() > 1) {
+					s += ",";
+				}
+				s += month.getDisplayName(TextStyle.SHORT, Locale.US);
+			}
+			s += "}";
+			inverse1.put(monthEffect, s);
+		}
+		final ArrayList<String> strings0 = new ArrayList<>();
+		for (final Map.Entry<Integer, String> entry : inverse1.entrySet()) {
+			strings0.add(String.format("%d%c%s", entry.getKey(), Constants0._LeftArrow, entry.getValue()));
+		}
+
+		final TreeMap<Integer, String> inverse2 = new TreeMap<>();
+		for (int yy = 0; yy < 12; ++yy) {
+			final int effect = getYearEffect(yy)[1];
+			final String s = inverse2.get(effect);
+			if (s == null) {
+				inverse2.put(effect, "{" + yy + "}");
+			} else {
+				inverse2.remove(effect);
+				inverse2.put(effect, s.substring(0, s.length() - 1) + "," + yy + "}");
+			}
+		}
+		final ArrayList<String> strings1 = new ArrayList<>();
+		for (final Map.Entry<Integer, String> entry : inverse2.entrySet()) {
+			strings1.add(String.format("%d%c%s", entry.getKey(), Constants0._LeftArrow, entry.getValue()));
+		}
+		final int n0 = strings0.size(), n1 = strings1.size(), n = Math.max(n0, n1);
+		int maxLen0 = 0;
+		for (int k0 = 0; k0 < n0; ++k0) {
+			maxLen0 = Math.max(maxLen0, strings0.get(k0).length());
+		}
+		final String format0 = String.format("%%-%ds", maxLen0 + 3);
+		boolean firstOne = true;
+		final StringBuilder cheatSheet = new StringBuilder();
+		for (int k = 0; k < n; ++k) {
+			final String s0 = k < n0 ? strings0.get(k) : "";
+			final String s1 = k < n1 ? strings1.get(k) : "";
+			if (!firstOne) {
+				cheatSheet.append("\n");
+			}
+			firstOne = false;
+			cheatSheet.append(String.format(format0 + "%s", s0, s1));
+		}
+		_CheatSheet = cheatSheet.toString().toString();
+	}
+
+	final static private int[] getYearEffect(final int yy) {
+		final int q0 = yy / 12;
+		final int r = yy % 12;
+		final int q1 = r / 4;
+		final int nonQ0 = (r + q1) % 7;
+		return new int[] { q0, nonQ0 % 7 };
+	}
 
 	final LocalDate _localDate;
 	final int _monthEffect;

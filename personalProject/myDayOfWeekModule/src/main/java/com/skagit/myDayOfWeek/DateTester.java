@@ -94,16 +94,17 @@ public class DateTester {
 		}
 		final DateTester dateTester = new DateTester(r, _StartDate, _EndDate);
 
-		boolean onFirstQuiz = true;
+		boolean firstQuiz = true;
 		try (Scanner sysInScanner = new Scanner(System.in)) {
 			OUTSIDE_LOOP: for (;;) {
 				boolean testYearEffect = false;
 				boolean testYearEffects = false;
-				if (!onFirstQuiz) {
+				if (!firstQuiz) {
 					System.out.printf("\n\n");
 				}
+				System.out.println(MyDayOfWeek._CheatSheet);
 				System.out.printf("Enter Normal(N), YearEffect(Y), YearEffects(Ys), or Quit(Q): ");
-				onFirstQuiz = false;
+				firstQuiz = false;
 				final String bigS = sysInScanner.next().toLowerCase();
 				switch (bigS.charAt(0)) {
 				case 'q':
@@ -134,15 +135,18 @@ public class DateTester {
 					final String dateString = MyDayOfWeek._DateFormatter.format(date);
 					final boolean testDoy = !testYearEffect && !testYearEffects;
 					if (testDoy) {
-						System.out.printf("%s: Enter day of Week (Q=quit): ", dateString);
+						System.out.printf("%s: Enter day of Week (Q=Quit, Snq=Start New Quiz): ", dateString);
 					} else if (testYearEffect) {
-						System.out.printf("%s: Enter YearEffect (Q=quit): ", dateString);
+						System.out.printf("%s: Enter YearEffect (Q=Quit, Snq=Start New Quiz): ", dateString);
 					} else {
-						System.out.printf("%s: Enter YearEffects (Q=quit): ", dateString);
+						System.out.printf("%s: Enter YearEffects (Q=Quit, Snq=Start New Quiz): ", dateString);
 					}
 					final String s0 = sysInScanner.next();
 					if (s0.length() == 0 || s0.toLowerCase().charAt(0) == 'q') {
 						break OUTSIDE_LOOP;
+					}
+					if (s0.toLowerCase().startsWith("snq")) {
+						continue OUTSIDE_LOOP;
 					}
 					if (testDoy) {
 						final DayOfWeek dayOfWeek0 = convertToDayOfWeek(s0);
