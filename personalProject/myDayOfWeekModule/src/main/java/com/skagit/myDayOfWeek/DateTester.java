@@ -206,8 +206,8 @@ public class DateTester {
 				}
 
 				final int nTotal = nRight + nWrong;
-				System.out.printf("\t%d of %d right, took %f seconds per try.", nRight, nTotal,
-						(System.currentTimeMillis() - millis0) / (1000d * nTotal));
+				System.out.printf("\t%d of %d right, took %f seconds per right answer.", nRight, nTotal,
+						(System.currentTimeMillis() - millis0) / (1000d * nRight));
 			}
 		} catch (final Exception e) {
 			e.printStackTrace();
